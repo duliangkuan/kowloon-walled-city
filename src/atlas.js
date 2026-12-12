@@ -30,12 +30,14 @@ const signs=[
   ['永興士多','#ebcc8a',2,'WING HING STORE'],['成記粥麵','#ffe1a0',2,'正 宗 廣 東 生 滾 粥'],['新華涼茶','#8be4c8',2,'SUN WAH HERBAL TEA'],['大眾理髮','#ffffe2',2,'上 海 手 藝'],
   ['嚴禁張貼','#dfc692',3,'違者送官'],['招租','#cbb49a',3,'二樓　有水電'],['通渠','#c2d2c8',3,'即傳即到'],['跌打','#f6dd9d',3,'祖傳膏藥'],
   ['魚蛋粉　$ 6','#ffe8bf',4,'牛腩麵　$ 8|白粥　　$ 3|油條　　$ 2|雲吞麵　$ 7'],['凍飲','#ffd581',3,'汽水　豆漿'],['可口','#e84c3a',3,'橙汁'],['福','#a51110',3,''],
-  ['九龍城寨','#ffd98a',2,'KOWLOON WALLED CITY'],['龍津路','#eeeecc',2,'LUNG TSUN ROAD'],['光明電器','#fed99b',2,'KWONG MING'],['東昇餅家','#ffe4b5',2,'TUNG SING BAKERY'],
-  ['茶','#ff451c'],['押','#fa4075'],['德記','#49fcff'],['海鮮','#ff7237']
+  ['九龍城寨','#ffd98a',2,'KOWLOON WALLED CITY'],['龍津路','#eeeecc',2,'LUNG TSUN ROAD'],['光明電器','#fed99b',2,'KWONG MING'],['東昇製麵','#ffe4b5',2,'TUNG SING NOODLES'],
+  ['茶','#ff451c'],['押','#fa4075'],['德記','#49fcff'],['海鮮','#ff7237'],
+  ...['廿四味','五花茶','夏枯草','二樓甲','三樓乙','地下','四樓','五樓丙','六樓','三樓','電錶','小心漏電','往大井街','龍津道','清水','暫停供水'].map((s,i)=>[s,i===11?'#f3cb56':i>11?'#bcd8d1':'#e6d9b3',5]),
+  ...['陳皮','薑糖','話梅','香茶','蝦條','蜜餞','花生','酥餅','汽水','豉油','麥芽','醬油','米酒','香醋','豆漿','凍茶'].map((s,i)=>[s,['#9c1f17','#28574c','#c76220','#ccae5b'][i%4],6])
 ];
 export function atlas(){
   const canvas=document.createElement('canvas'),s=512;
-  canvas.width=s*4;canvas.height=s*8;
+  canvas.width=s*4;canvas.height=s*16;
   const c=canvas.getContext('2d'),r=random(3842);
   const font=(px,kai=false)=>'bold '+px+'px '+(kai?'"KaiTi","STKaiti",':'')+'"Microsoft JhengHei","Microsoft Yahei",sans-serif';
   signs.forEach(([text,hue,style,sub],i)=>{
@@ -66,6 +68,16 @@ export function atlas(){
       [...text].forEach((ch,j)=>c.fillText(ch,278+371*j,206));
       c.font=font(64);c.fillStyle='#351d18';c.fillText(sub,840,433);
       for(let x of [66,1606])for(let y of [66,446]){c.beginPath();c.arc(x,y,12,0,7);c.fill()}
+    }else if(style===5){
+      c.strokeStyle='#5e1514';c.lineWidth=9;c.strokeRect(12,12,488,488);
+      c.fillStyle='#381509';
+      c.save();c.scale(1,1.46);c.font=font(text.length===4?115:146,true);
+      c.fillText(text,256,177);c.restore();
+    }else if(style===6){
+      c.fillStyle='#f5e2b1';c.fillRect(0,58,512,19);c.fillRect(0,444,512,16);
+      c.fillStyle='#f5e9ca';c.beginPath();c.ellipse(256,247,232,149,0,0,6.29);c.fill();
+      c.fillStyle='#9c140f';c.font=font(175,true);c.fillText(text,256,256);
+      c.fillStyle='#ffedb8';c.font=font(34);c.fillText('香 港 製 造',256,416);
     }else{
       c.strokeStyle='#7a130e';c.lineWidth=7;c.strokeRect(14,14,484,484);
       c.fillStyle=i===22?'#ffebc9':'#241014';
@@ -77,7 +89,7 @@ export function atlas(){
       }
     }
     c.restore();c.save();c.translate(s*(i%4),s*Math.floor(i/4));c.beginPath();c.rect(0,0,s,s);c.clip();
-    for(let j=0;j<3900;j++){
+    for(let j=0;j<1380;j++){
       c.fillStyle='rgba(13,6,2,'+r()*.24+')';c.fillRect(r()*s,r()*s,1+r()*4,1+r()**7*31)
     }
     c.restore();

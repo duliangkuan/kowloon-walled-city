@@ -1,4 +1,6 @@
 *{box-sizing:border-box}body{margin:0;background:#040a0c;color:white;font:14px 'Microsoft Yahei',sans-serif}
+#joystick{position:fixed;left:7vw;bottom:116px;width:94px;height:94px;border:1px solid #d4fff966;border-radius:50%;background:#071b2066;touch-action:none}
+#joystick i{position:absolute;left:29px;top:29px;border-radius:50%;height:34px;width:34px;background:#d4fff985;pointer-events:none}
 #stage{position:fixed;inset:0;display:grid;place-items:center}
 canvas{display:block;touch-action:none;max-width:100%;max-height:100%}
 #loading,#subtitle{position:fixed;top:46%;text-align:center;width:100%;letter-spacing:.15em;color:#cefafa}
@@ -13,5 +15,7 @@ button:hover,button[aria-pressed=true]{background:#254547;color:#8ffff5}
 output,.total{font:14px Consolas,monospace;font-variant-numeric:tabular-nums}
 .total{opacity:.6}
 input{width:100%;margin:0 0 6px;height:4px;accent-color:#a5ece6;cursor:pointer}
+#start{position:fixed;left:4vw;top:4vh;color:#e6f7f5;background:#0a2023ca;border:1px solid #73958c76;padding:6px 9px;font:inherit;border-radius:4px;cursor:pointer}
 #tip{position:absolute;bottom:94px;right:4vw;color:#d4ece8;text-shadow:1px 1px 4px black;pointer-events:none}
-@media(max-width:620px){footer{padding-inline:2vw}.bar{gap:2px}.total{display:none}button{font-size:12px;padding:8px 6px}#play,#full{width:28px}output{font-size:11px}}
+@media(max-width:620px){footer{padding-inline:2vw}.bar{gap:2px}.total{display:none}button{font-size:12px;padding:8px 4px}#play,#full{width:28px}output{font-size:11px}#tip{max-width:62vw;text-align:right}}
+@media(max-width:362px){#full{display:none}#modes{gap:0}}

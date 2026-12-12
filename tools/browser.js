@@ -11,6 +11,7 @@ export async function openGPU(fn,channel='chromium'){
       try{
         const page=await browser.newPage({viewport:{width:1920,height:1080}});
         const errors=[];
+        await page.addInitScript(()=>addEventListener('error',e=>window.pageFailure=e.message));
         page.on('console',m=>{ if(m.type()==='error')errors.push(m.text()); if(m.type()!=='debug')console.log(m.type(),m.text()) });
         page.on('pageerror',e=>{errors.push(e.message);console.error(e)});
         const gpu=await page.evaluate(()=>{
@@ -30,5 +31,6 @@ export async function openGPU(fn,channel='chromium'){
 }
 export async function load(page,url,aspect='16x9'){
   await page.goto(url+'?export=1&aspect='+aspect);
-  await page.waitForFunction(()=>window.ready,null,{timeout:90000});
+  await page.waitForFunction(()=>window.ready||window.pageFailure,null,{timeout:90000});
+  const fault=await page.evaluate(()=>window.pageFailure);if(fault)throw Error(fault);
 }

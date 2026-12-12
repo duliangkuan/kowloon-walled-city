@@ -8,7 +8,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="stage"></div>
+<div id="stage"></div><div id="joystick" hidden><i></i></div>
 <div id="loading">九 龍 城 寨</div>
 <div id="subtitle" hidden>九龙城寨，1994 年拆除前</div>
 <footer hidden>
@@ -19,9 +19,13 @@
     <div id="modes"><button aria-pressed="true">影片</button><button aria-pressed="false">自由</button><button aria-pressed="false">步行</button></div>
     <button id="wire" aria-pressed="false">线框</button>
     <button id="cc" aria-pressed="false">字幕</button>
+    <button id="sound" aria-pressed="false">声音</button>
     <button id="full" aria-label="全屏">⛶</button>
   </div>
   <div id="tip"></div>
+  <select id="start" hidden aria-label="步行起点">
+    <option>巷口</option><option>粥麵店</option><option>製麵坊</option><option>舊衙門</option><option>西側廊</option>
+  </select>
 </footer>
 <script type="module" src="./src/main.js"></script>
 </body></html>

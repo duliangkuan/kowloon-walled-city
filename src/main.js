@@ -4,6 +4,9 @@ import {V,clamp} from './base.js';
 import {common,makeSky} from './material.js';
 import {layout} from './world.js';
 import {aircraft} from './flight.js';
+import {details} from './details.js';
+import {alley} from './alley.js';
+import {shops} from './shops.js';
 import {direction} from './timeline.js';
 const params=new URLSearchParams(location.search), exporting=params.get('export')==='1',portrait=params.get('aspect')==='9x16';
 const $=s=>document.querySelector(s);
@@ -12,6 +15,8 @@ const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:exporti
 const canvas=renderer.domElement;
 $('#stage').append(canvas);
 const world=layout(scene),jet=aircraft(scene);
+const lod=details(world,scene),passage=alley(scene);
+shops(world.lane);
 makeSky(scene);
 const orbit=new OrbitControls(camera,canvas);
 orbit.enabled=false;orbit.target.set(0,18,0);orbit.maxDistance=440;
@@ -36,7 +41,7 @@ function timeline(t){
   const {x,y,z}=camera.position;
   const inside=Math.abs(x)<8&&Math.abs(z)<50&&y<25;
   common.inside.value=inside?1:0;
-  world.district.visible=!inside;world.lane.visible=y<25;
+  world.district.visible=!inside;world.lane.visible=y<36;passage.visible=Math.abs(x)<22&&y<40;lod(camera.position);
   renderer.render(scene,camera);
   if(!exporting){
     slider.value=time;

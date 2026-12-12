@@ -39,7 +39,7 @@ export function layout(scene){
           const end=sign>0?z2:z1,street=Math.abs(end)>55;
           const exposed=street||[.72,11.28,12.72].includes(Math.abs(end));
           face(lot.x,end,sign>0?0:Math.PI,lot.w,exposed?0:10,street?'outer':exposed?'cross':'high');
-          if(!i&&Math.abs(end)===15&&!well||!i&&Math.abs(end)===9&&!well)
+          if(!i&&!well&&[9,15].includes(Math.abs(end)))
             face(side*1.925,end,sign>0?0:Math.PI,2.35,1,'well');
         }
         x1=x2;
@@ -81,14 +81,7 @@ export function layout(scene){
   b.finish();
   b=new Batch(lane,mat);
   b.box(0,-.09,0,6.5,.18,114,0x2c3e41);
-  for(let k=-1;k<=1;k++){
-    const z=-12+k*2;
-    b.box(-5,1.5,z,.1,3,2,0xa46b42);
-    b.box(-3.24,2.58,z,.46,.65,1.98,0xfca04e,2);
-    b.box(-3.29,1.45,z-.97,.18,2.9,.1,0x94684d);
-    b.box(-3.5,.5,z,.68,1,1.98,0x543428);
-    b.box(-4,2.42,z,.17,.1,1.2,0xffc07b,3);
-  }
+
   b.finish();
   function allowed(x,z){
     return Math.abs(x)<90&&Math.abs(z)<56&&!blocks.some(([l,h,f,g])=>x>l-.27&&x<h+.27&&z>f-.27&&z<g+.27)

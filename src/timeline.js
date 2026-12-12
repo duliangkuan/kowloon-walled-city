@@ -21,11 +21,11 @@ export function direction(camera,t,portrait){
   }
   if(t<35){
     let u=(t-20)/15,step=t*5.3,lean=sin(u*8);
-    return tilt(.105*lean+.03*sin(step),1.54+.021*sin(2*step),12-21.93*u,.016+.21*sin(u*7.1)-.18*ease(25,28,t)+.12*ease(29,33,t),-.06*lean-.19*ease(33,35,t),80,.009*sin(step))
+    return tilt(.105*lean+.03*sin(step),1.54+.021*sin(2*step),12-21.93*u,.026+.24*sin(u*7.1)+.207*Math.exp(-((t-25)**2)/1.6)-.18*ease(25,28,t)+.12*ease(29,33,t),-.06*lean-.19*ease(33,35,t),80,.009*sin(step))
   }
   if(t<42){
     let u=(t-35)/7;
-    return aim(.8-.95*u,1.48+.08*cos(4*u),-9.8-4.2*u,-3.68,1.43+.12*sin(5*u),-11.45-1.15*u,62-9*sin(PI*u));
+    return aim(.8-.95*u,1.48+.08*cos(4*u),-9.8-4.2*u,-3.68,1.49+.084*sin(5*u),-11.45-1.15*u,62-6*sin(PI*u));
   }
   if(t<48){
     let u=(t-42)/6;

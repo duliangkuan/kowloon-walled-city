@@ -1,0 +1,20 @@
+{
+  "name": "kowloon-walled-city",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node tools/test.js",
+    "start": "node server.js",
+    "export": "node export.js",
+    "vendor": "node tools/vendor.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "playwright": "^1.66.0",
+    "three": "^0.187.0"
+  }
+}

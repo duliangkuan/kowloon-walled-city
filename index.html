@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>九龙城寨 · 雨夜</title>
+<link rel="icon" href="data:,">
+<link href="./style.css" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="loading">九 龍 城 寨</div>
+<div id="subtitle" hidden>九龙城寨，1994 年拆除前</div>
+<footer hidden>
+  <input id="seek" aria-label="影片进度" type="range" min="0" max="52" step="0.001" value="0">
+  <div class="bar">
+    <button id="play" aria-label="暂停">Ⅱ</button>
+    <output>00:00.0</output><span class="total">/ 00:52</span>
+    <div id="modes"><button aria-pressed="true">影片</button><button aria-pressed="false">自由</button><button aria-pressed="false">步行</button></div>
+    <button id="wire" aria-pressed="false">线框</button>
+    <button id="cc" aria-pressed="false">字幕</button>
+    <button id="full" aria-label="全屏">⛶</button>
+  </div>
+  <div id="tip"></div>
+</footer>
+<script type="module" src="./src/main.js"></script>
+</body></html>

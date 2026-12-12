@@ -6,3 +6,5 @@ output/
 review/test/
 *.log
 *.tmp
+
+.vercel

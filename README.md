@@ -1,7 +1,8 @@
 # 九龙城寨 · 雨夜（Kowloon Walled City 3D）
 
 > 0 外部 3D 模型 · 0 外部照片贴图 · 0 外部音效素材  
-> 由 **GPT-6.3 Astra** 自主考据史料并纯代码生成的 Three.js 可漫游 3D 世界，单文件离线版不到 800KB。
+> 由 **GPT-6.3 Astra** 自主考据史料并纯代码生成的 Three.js 可漫游 3D 世界，单文件离线版不到 800KB。  
+> **在线体验**：<https://kowloon.dufengyun.xyz>（支持横屏影片、自由视角与第一人称步行漫游）
 
 ![九龙城寨雨夜暗巷](./review/final/16x9_28.png)
 

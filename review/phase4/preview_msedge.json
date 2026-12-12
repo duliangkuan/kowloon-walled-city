@@ -1,0 +1,74 @@
+{
+  "channel": "msedge",
+  "offsite": [],
+  "checks": {
+    "minimum": 0.33248687770166147,
+    "tightTime": 22.25,
+    "intersections": 0,
+    "hits": 0,
+    "interior": true,
+    "counter": false,
+    "courtyard": true
+  },
+  "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "width": 1920,
+  "height": 1080,
+  "measurements": [
+    {
+      "t0": 4.5,
+      "fps": 36.66,
+      "p95ms": 50,
+      "calls": 45,
+      "triangles": 1032466
+    },
+    {
+      "t0": 10.36,
+      "fps": 48.01,
+      "p95ms": 33.4,
+      "calls": 102,
+      "triangles": 2697636
+    },
+    {
+      "t0": 16.6,
+      "fps": 54.62,
+      "p95ms": 33.3,
+      "calls": 67,
+      "triangles": 1132900
+    },
+    {
+      "t0": 24.5,
+      "fps": 59.16,
+      "p95ms": 16.9,
+      "calls": 165,
+      "triangles": 1800578
+    },
+    {
+      "t0": 27.3,
+      "fps": 44.16,
+      "p95ms": 33.7,
+      "calls": 155,
+      "triangles": 1665150
+    },
+    {
+      "t0": 37.5,
+      "fps": 54.16,
+      "p95ms": 33.3,
+      "calls": 97,
+      "triangles": 1619151
+    },
+    {
+      "t0": 44.4,
+      "fps": 54.16,
+      "p95ms": 33.4,
+      "calls": 36,
+      "triangles": 1039184
+    },
+    {
+      "t0": 49.7,
+      "fps": 55,
+      "p95ms": 33.3,
+      "calls": 73,
+      "triangles": 1081624
+    }
+  ]
+}

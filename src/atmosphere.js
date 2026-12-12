@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {common} from './material.js';
-import {random,V,rgb} from './base.js';
+import {random,rgb} from './base.js';
 import {steamOutlets} from './shops.js';
 
 function instancedCards(group,rows,vert,frag,order=2,additive=true){
@@ -76,14 +76,17 @@ export function atmosphere(scene,jet,exporting,world){
     float yard=step(11.,world.x)*step(world.x,35.)*step(abs(world.z),15.)*step(4.9,world.y);
     float weight=max(max(smoothstep(34.,39.,world.y),shaft),yard);
     float fade=1.-smoothstep(.24,.5,max(max(abs(relative.x)/domain.x,abs(relative.y)/domain.y),abs(relative.z)/domain.z));
-    float lit=exp(-abs(world.z-43.-(time-11.58)*56.)*.083)*smoothstep(34.,40.,world.y);
+    vec3 rel=world-vec3(1.4+(time-11.58)*9.,46.38-(time-11.5)*1.1,26.+(time-11.58)*56.);
+    float width=max(1.6,rel.z*.19);
+    vec2 cone=vec2(abs(rel.x-.159*rel.z)-2.6,rel.y+1.75+.265*(rel.z-4.));
+    float lit=exp(-dot(cone,cone)/(width*width))*smoothstep(2.,7.,rel.z)*(1.-smoothstep(23.,58.,rel.z));
     if(deep)fade=(1.-smoothstep(24.,38.,world.y))*smoothstep(.0,.45,world.y);
     float len=deep?.014:mix(.007,.019,b.w);
     vec4 mv=viewMatrix*vec4(world+velocity*position.y*len,1.);
     vec2 dr=(viewMatrix*vec4(velocity,0.)).xy;
     mv.xy+=normalize(vec2(dr.y,-dr.x)+.0001)*position.x*(.003+.013*b.x+.00072*d);
-    float alpha=(.067+b.y*.265+lit*.47)*weight*fade*smoothstep(.77,2.34,d)*(deep?.47:1.);
-    C=vec4(.63+lit*.34,.86+lit*.24,.937,alpha);
+    float alpha=(.067+b.y*.265+lit*.765)*weight*fade*smoothstep(.77,2.34,d)*(deep?.47:1.);
+    C=vec4(.63+lit*.61,.86+lit*.32,.937+lit*.095,alpha);
     gl_Position=projectionMatrix*mv;
   `,`
     vec2 p=abs(2.*U-1.);

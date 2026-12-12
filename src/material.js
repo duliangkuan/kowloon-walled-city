@@ -88,6 +88,13 @@ export const mat=new T.ShaderMaterial({uniforms:common,
       }
     }
     if(k==0.||k==10.)albedo=mix(albedo,oxide,.61*(1.-smoothstep(.2,.35,f)))*(.71+.41*gritA.r);
+    if((k==0.||k==5.)&&d<14.){
+      float tarnish=texture2D(grit,uv*vec2(4.23,.726)+.431).r;
+      float drip=texture2D(grit,uv*vec2(7.5,.165)).r;
+      float flake=(1.-smoothstep(.287,.358,tarnish*.48+gritA.r*.28+drip*.24))*(1.-smoothstep(6.,14.,d));
+      albedo=mix(albedo,vec3(.347,.177,.071)*(.46+gritA.g),flake*.79);
+      albedo*=.941+.09*tarnish+.057*gritA.g;
+    }
     if(k==5.){
       float v=fract(P.y*16.);
       albedo*=(.47+.56*smoothstep(.0,.31,v)-.29*smoothstep(.63,1.,v))*(.5+.6*worn);
@@ -110,10 +117,10 @@ export const mat=new T.ShaderMaterial({uniforms:common,
       vec3 grid=(P+vec3(112.,0.,80.)+n*.71)/vec3(224.,48.,160.);
       vec4 field=texture(bounce,grid);
       col*=.39+.65*field.a;
-      col+=field.rgb*(albedo*.79+vec3(.041))*(.72+gritA.r*.64);
+      col+=field.rgb*(albedo*.76+vec3(.041))*(.72+gritA.r*.64)*(P.y>23.&&n.y>.6?.19:1.);
       if(n.y>.6&&P.y>23.){
         float pool=smoothstep(.36,.49,texture2D(grit,P.xz*.149).r+gritA.r*.22);
-        col*=.76+.18*pool;
+        col*=.644+.241*pool;
         col+=vec3(.043,.079,.091)*pool*field.a*max(0.,1.-v.y);
       }
     }
@@ -142,16 +149,33 @@ export const mat=new T.ShaderMaterial({uniforms:common,
         gloss+=(.037+.43*wet+rib*.51)*shine*(.26+gritA.g*.79+gritB.r*.18);
         gloss+=spill*wet*.068;
       }
-      col=col*(1.-local*.21)+albedo*spill*.66+gloss;
+
+      // Damped highlights catch chipped edges and slats without turning the whole wall metallic.
+      if(k==0.||k==5.||k==6.||k==7.){
+        vec2 edgePx=min(U,1.-U)/max(fwidth(U),vec2(.0001));
+        float rim=1.-smoothstep(.05,1.85,min(edgePx.x,edgePx.y));
+        float metal=k==0.||k==5.?1.:.34;
+        float shineBand=exp(-12.*abs(dot(normalize(v+vec3(.021,.29,.041)),n)-.183));
+        float height=texture2D(grit,uv*1.671).r;
+        float bead=smoothstep(.65,.812,height*.54+gritA.r*.31+gritB.r*.15);
+        gloss+=(vec3(.051,.14,.133)+.32*spill)*metal*(rim*.37+shineBand*(bead*.41+.143))*(.55+.73*gritA.g);
+        albedo*=.776+.314*height+.16*gritA.g;
+      }
+      col=col*(1.-local*.205)+albedo*spill*.66+gloss;
       col*=.54+.46*smoothstep(0.,.33,P.y);
       col+=albedo*vec3(.038,.091,.099)*local;
     }
     if(P.y>24.&&P.y<43.){
-      vec3 landing=P-vec3(1.+(time-11.58)*9.,39.,26.+(time-11.58)*56.+22.);
+      vec3 landing=P-vec3(4.5+(time-11.58)*9.,39.,26.+(time-11.58)*56.+25.);
       if(time>=8.&&time<14.&&length(landing.xz)<36.){
         float occlusion=visibility(airMap,airProj,P+n*.024,.0012,.00055);
-        float pool=exp(-dot(landing.xz,landing.xz)*.0082)*(.095+.905*occlusion);
-        col+=albedo*vec3(.98,.858,.643)*pool*.56*(1.-smoothstep(38.,41.,P.y));
+        vec2 footprint=vec2(landing.x-.16*landing.z,landing.z);
+        vec2 spots=vec2(abs(footprint.x)-2.92,footprint.y);
+        float pool=(.81*exp(-dot(spots*spots,vec2(.0605,.016)))+.31*exp(-dot(footprint,footprint)*.00482))*(.056+.944*occlusion);
+        vec3 beam=normalize(vec3(-3.61,7.55,-18.82)-landing);
+        float sparkle=pow(max(0.,dot(normalize(beam+v),n)),28.);
+        col+=vec3(.91,.840,.687)*pool*max(0.,n.y)*(.023+sparkle*(.48+.97*gritA.r));
+        col+=albedo*vec3(1.,.877,.698)*pool*1.28*(1.-smoothstep(40.,42.,P.y))*(.3+.7*max(0.,dot(beam,n)));
       }
       col+=vec3(.2,.48,.55)*pow(1.-abs(dot(v,n)),4.)*.29*gritB.r;
     }
@@ -172,11 +196,21 @@ export const mat=new T.ShaderMaterial({uniforms:common,
       float grime=texture2D(grit,uv*vec2(1.9,.271)+seed).r;
       float shadeWidth=.32*step(.229,seed)*step(seed,.442);
       float shadow=.36+.64*smoothstep(shadeWidth,shadeWidth+.08,st.y-.11*grime);
-      float intensity=.59+.74*fract(seed*7.346);
+      float intensity=.584+.72*fract(seed*7.346);
+      if(d>54.){
+        vec2 home=floor(vec2(abs(n.x)<.55?P.x:P.z,P.y)/vec2(4.37,2.75));
+        float household=fract(52.982*fract(dot(home,vec2(.06711,.00584))));
+        intensity*=mix(1.,.732+.535*household,smoothstep(54.,97.,d));
+      }
       col*=frame*(.79+.29*grime)*shadow*intensity;
       if(seed>.64&&seed<.73)col*=.42+.51*smoothstep(.35,.47,st.x+.068*gritA.r);
       col+=vec3(.029,.048,.045)*(.26+gritA.r)*grime;
       col+=windowReflection*pow(1.-abs(dot(v,n)),2.)*.31;
+      if(d<16.){
+        vec3 refl=reflect(-v,n);
+        float strip=exp(-17.*abs(refl.y-.174-.053*refl.x));
+        col+=(vec3(.041,.101,.104)+.18*spill)*strip*frame*(.39+grime);
+      }
       if(seed>.54&&seed<.59)col*=.92+.18*tv(time+seed*12.);
     }
     if(k==3.)col=albedo*1.68*(abs(seed-5.37)<.1?flutter(time):1.);
@@ -204,9 +238,10 @@ export const mat=new T.ShaderMaterial({uniforms:common,
         vec2 cell=uv/vec2(2.1+seed,3.);
         float id=fract(52.982*fract(dot(floor(cell),vec2(.06711,.00584))+seed));
         vec2 win=abs(fract(cell)-.5);
-        float glass=1.-smoothstep(.21,.29,max(win.x,win.y));
-        vec3 tint=mix(vec3(1.,.55,.248),vec3(.45,.81,.92),step(.937,id));
-        col=mix(col,id>.80?tint*(.49+seed*.6):vec3(.022,.054,.069),glass);
+        float home=fract(51.193*fract(dot(floor(cell*vec2(.383,1.)),vec2(.07156,.00327))+seed));
+        float glass=(1.-smoothstep(.22,.273,max(win.x,win.y)))*(.26+.74*smoothstep(.009,.026,win.x));
+        vec3 tint=mix(vec3(1.,.55,.248),vec3(.45,.81,.92),step(.639,home));
+        col=mix(col,home*.62+id*.38>.683?tint*(.353+home*.284+.43*seed)*(.65+.44*fract(cell.y)):vec3(.022,.054,.069),glass);
       }
     }
     if(k==22.){
@@ -233,7 +268,17 @@ export const mat=new T.ShaderMaterial({uniforms:common,
       col=albedo*(vec3(.078,.11,.112)+.35*spill)+lit*sheen*.96;
       col+=pow(1.-abs(dot(n,v)),3.)*(vec3(.21,.29,.3)+.16*spill);
       col+=lit*strip*.39+vec3(.061,.129,.17)*max(0.,mirrorRay.z);
-      col*=.716+.16*brush+.22*gritA.g;
+      col*=.689+.164*brush+.21*gritA.g;
+      float micro=texture2D(grit,vec2(uv.x*2.38,uv.y*4.6)).r;
+      float wiped=smoothstep(.59,.816,micro*.53+gritB.r*.47);
+      col*=1.-wiped*.162;
+      col+=vec3(.043,.096,.106)*pow(max(0.,mirrorRay.x),8.)*(1.-wiped);
+    }
+    if(abs(P.y-1.23)<.24&&abs(P.z+11.782)<.48&&abs(P.x+3.187)<.46){
+      float radius=length(P.xz-vec2(-3.187,-11.782));
+      float annulus=exp(-abs(radius-.218)*11.4);
+      float blue=annulus*exp(-abs(P.y-1.227)*28.);
+      col+=vec3(.013,.269,.593)*blue*(.88+.071*sin(time*29.)+.063*cos(121.*radius-15.*time));
     }
     if(k==15.){
       col=albedo*(.2+.42*max(0.,n.y)+.18*max(0.,-n.y))*vec3(.63,.81,.86);
@@ -246,7 +291,11 @@ export const mat=new T.ShaderMaterial({uniforms:common,
       float occ=exp(-abs(abs(body.x)-2.06)*1.66-abs(body.z+.77)*.24);
       float wing=1.-smoothstep(0.,.47,abs(body.y+.44));
       col*=.737+.084*exhaust+.063*stain;
-      col*=1.-.53*occ-.19*wing;
+      col*=1.-.614*occ-.22*wing;
+      float rivet=abs(fract(body.z*.403)-.5);
+      col*=.78+.22*smoothstep(.0,.009,rivet);
+      col*=1.-.235*exp(-abs(abs(body.x)-5.94)*1.78-abs(body.z-1.95)*.56);
+      col*=1.-.28*exp(-abs(abs(body.x)-2.62)*3.5-abs(body.z+3.)*1.98);
       col*=1.-.151*smoothstep(7.,16.,-body.z);
       col+=vec3(.99,.64,.37)*.073*exp(-abs(body.x+1.)*.55)*smoothstep(6.,12.,body.z);
       float beacon=pow(.5+.5*cos(time*8.61),11.);
@@ -268,7 +317,7 @@ export const mat=new T.ShaderMaterial({uniforms:common,
       vec2 side=sidewalk-vec2(n,10.*sin(n/15.)+4.*cos(n/7.)+2.32);
       if(abs(n)<57.&&P.z<119.&&P.z> -72.&&length(side)<12.){
         float pool=exp(-dot(side,side)*.058);
-        col+=vec3(.425,.23,.071)*pool*(.26+asphalt.r);
+        col+=vec3(.43,.21,.095)*pool*(.18+asphalt.r)*(.22+.74*fract(abs(n*.276)));
       }
       if(P.z>67.&&P.x>0.){
         vec2 from=vec2(abs(P.x-38.)-29.,P.z-78.);
@@ -279,15 +328,17 @@ export const mat=new T.ShaderMaterial({uniforms:common,
       float l=.55*exp(-.041*(xx*xx+zz*zz))+.38*exp(-abs(xx+gritA.r-.5)*1.17-abs(zz-2.)*.25);
       float head=P.x-xx;
       float wet=exp(-abs(xx-.37*zz+(asphalt.r-.5)*2.8)*.96-abs(zz-4.)*.17);
+      float grade=fract(sin(head*.419)*12.11);
+      l*=.38+.78*grade;
       if(abs(P.x)<98.&&abs(head+48.)>1.&&abs(head-30.)>1.)
-        col+=vec3(.86,.47,.214)*(.79*l+wet*.371)*(.12+asphalt.r*.71+gritA.g*.38);
+        col+=mix(vec3(.579,.75,.611),vec3(.87,.47,.214),smoothstep(.05,.43,grade))*(.834*l+wet*.372*grade)*(.12+asphalt.r*.71+gritA.g*.38);
       if(P.z< -102.||abs(P.x)>150.){
         vec2 road=mod(P.xz+vec2(11.,9.5),vec2(22.,19.));
         float strip=exp(-min(road.x,road.y)*.67)*(.39+.56*asphalt.r);
         col+=mix(vec3(.063,.184,.171),vec3(.497,.251,.079),asphalt.r)*strip*(.16+gritA.r)*(1.-smoothstep(190.,395.,d));
       }
     }
-    if(k==23.)col=mix(vec3(.085,.168,.185),vec3(.112,.196,.216),.29+.29*gritB.r);
+    if(k==23.)col=mix(vec3(.109,.194,.205),vec3(.117,.211,.226),.29+.27*gritB.r);
     if(k==22.)col*=1.18;
     if(k==21.||k==1.)col*=1.-.24*smoothstep(55.,120.,d)*(1.-smoothstep(150.,230.,d))*max(n.y,0.);
     vec3 wire=vec3(.018,.052,.066)+vec3(.41,.88,.91)*edge(U)*mix(1.,.32,step(1.99,k))*(1.-fog);
@@ -309,7 +360,7 @@ export function makeSky(scene){
     vec3 col=mix(vec3(.106,.207,.216),vec3(.017,.058,.083),smoothstep(.0,.64,r.y));
     float cloud=(.33*a+.67*h)*smoothstep(.02,.31,r.y);
     col+=vec3(.19,.28,.285)*cloud;
-    col+=vec3(.124,.059,.023)*exp(-abs(r.y-.03)*8.)*pow(.5+.5*sin(5.*r.x-r.z),2.);
+    col+=vec3(.086,.046,.02)*exp(-abs(r.y-.03)*8.)*pow(.5+.5*sin(5.*r.x-r.z),2.);
     col+=vec3(.18,.37,.38)*smoothstep(.55,1.,r.y)*(.34+cloud);
     gl_FragColor=vec4(reveal(col,vec3(.012,.038,.049)),1.);
   }`});

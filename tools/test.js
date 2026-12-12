@@ -7,7 +7,7 @@ await openGPU(async(page,url)=>{
   await page.click('#play');
   let s=await stats();console.log(s);
   const check=await page.evaluate(()=>window.validate());
-  assert.equal(check.hits,0);
+  assert.equal(check.hits,0);assert.equal(check.intersections,0);
   assert(check.interior&&!check.counter&&check.courtyard);
   await page.waitForTimeout(150);
   assert.equal((await stats()).time,s.time);

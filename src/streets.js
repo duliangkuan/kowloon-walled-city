@@ -5,14 +5,30 @@ export function streets(group){
   const r=random(4331),pick=a=>a[Math.floor(r()*a.length)];
   const b=new Batch(group,mat);
 
+  // Vary the width of each block, while keeping adjoining parcels disjoint.
+  const parcels=random(11215);
+  const cut=(i,d,f)=>i*d+Math.sin(i*f+.071)*d*.183;
   for(let i=-23;i<=23;i++)for(let j=-25;j<=25;j++){
-    const x=i*22+(r()-.5)*3.19,z=j*19+(r()-.5)*2.62;
-    if(Math.abs(x)<145&&z>-103&&z<122||x<0&&x>-150&&Math.abs(z)<90)continue;
+    const left=cut(i-.5,22,2.76),right=cut(i+.5,22,2.76);
+    const top=cut(j-.5,19,1.69),bottom=cut(j+.5,19,1.69);
+    const x=(left+right)*.5+(r()-.5)*1.13,z=(top+bottom)*.5+(r()-.5)*.92;
+    if(left<143&&right>-146&&bottom>-106&&top<121)continue;
     const far=Math.hypot(x,z)>262;
     const h=(far?3+Math.floor(r()**2*12):1+Math.floor(r()*4))*3;
-    const w=10+r()*8.5,d=9+r()*6.93;
+    const w=(right-left)*(far?.66+.13*r():.64+.234*r());
+    const d=(bottom-top)*(far?.64+.13*r():.63+.22*r());
     b.box(x,h*.5,z,w,h,d,pick(stone),21,far?.21*Math.sin(x*.024+z*.006):0,r());
     if(far)continue;
+    if(w>11.3&&d>10.2&&parcels()<.503){
+      const side=parcels()<.5?1:-1;
+      const wt=w*(.372+.16*parcels()),ht=1.73+parcels()*2.23;
+      const x0=x+side*(w-wt)*.5;
+      b.box(x0,h+ht*.5,z,wt,ht,d-.36,pick(stone),21,0,parcels());
+      b.box(x0,h+ht,z,wt+.11,.16,d-.33,pick(stone),1);
+      if(parcels()<.5)b.box(x0,h+ht+.71,z,wt*.75,1.4,1.65,0x565e60,5);
+      b.box(x-side*w*.36,h+.78,z,w*.129,1.56,d*.63,0x645450,5);
+      continue;
+    }
     const X=x+(r()-.5)*w*.57,Z=z+(r()-.5)*d*.54;
     if(r()<.9){
       const H=1.13+r()*2.3;

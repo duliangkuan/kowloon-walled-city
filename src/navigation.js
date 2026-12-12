@@ -53,9 +53,32 @@ export function validate(world,portrait,scene,jet){
   }
   return {minimum,tightTime,intersections,hits:hits.length,first:hits[0],last:hits.at(-1),interior:world.allowed(0,8),counter:world.allowed(-3.34,-12),courtyard:world.allowed(14,0)}
 }
+// Bounds for the surrounding residential blocks and street furniture. The field
+// is built once and is only used in interactive orbit mode.
+export function districtHeights(district){
+  const limit=580, map=new Float32Array(limit**2),m=new T.Matrix4(),bounds=new T.Box3();
+  district.updateMatrixWorld(true);
+  const cell=x=>Math.floor((x+limit)/2);
+  district.traverse(mesh=>{
+    if(!mesh.isInstancedMesh||mesh.material.transparent)return;
+    const g=mesh.geometry;
+    if(!g.boundingBox)g.computeBoundingBox();
+    for(let i=0;i<mesh.count;i++){
+      mesh.getMatrixAt(i,m);bounds.copy(g.boundingBox).applyMatrix4(m.premultiply(mesh.matrixWorld));
+      const {min:p,max:q}=bounds;
+      if(q.y<1.27)continue;
+      const l=Math.max(cell(p.x-.29),0),h=Math.min(cell(q.x+.29),limit-1);
+      const f=Math.max(cell(p.z-.29),0),g2=Math.min(cell(q.z+.29),limit-1);
+      for(let z=f;z<=g2;z++)for(let x=l;x<=h;x++){
+        const index=z*limit+x;map[index]=Math.max(map[index],q.y+.544);
+      }
+    }
+  });
+  return p=>map[cell(p.z)*limit+cell(p.x)]||0;
+}
 const tmp=V();
 // Keep the free camera above the roofs or beyond the perimeter when orbiting.
-export function orbitLimit(camera,orbit){
+export function orbitLimit(camera,orbit,height){
   const p=camera.position;
   orbit.target.clamp(V(-91,0,-62),V(91,42,62));
   if(p.y<46&&Math.abs(p.x)<104&&Math.abs(p.z)<69){
@@ -67,5 +90,5 @@ export function orbitLimit(camera,orbit){
     const d=Math.min(...distances);
     if(isFinite(d))p.copy(orbit.target).addScaledVector(tmp,d+.21)
   }
-  p.y=Math.max(1.6,p.y);camera.lookAt(orbit.target)
+  p.y=Math.max(1.6,p.y,height(p));camera.lookAt(orbit.target)
 }

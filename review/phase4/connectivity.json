@@ -1,0 +1,78 @@
+{
+  "resolution": 0.2,
+  "connected": 18989,
+  "locations": [
+    {
+      "x": 0,
+      "z": 8,
+      "valid": true,
+      "metres": 0
+    },
+    {
+      "x": 0.21,
+      "z": -11.51,
+      "valid": true,
+      "metres": 19.8
+    },
+    {
+      "x": 5.437,
+      "z": 0.318,
+      "valid": true,
+      "metres": 13
+    },
+    {
+      "x": 21.76,
+      "z": 12.43,
+      "valid": true,
+      "metres": 26.2
+    },
+    {
+      "x": -26.5,
+      "z": 5.68,
+      "valid": true,
+      "metres": 36
+    },
+    {
+      "x": 0,
+      "z": -30,
+      "valid": true,
+      "metres": 38
+    },
+    {
+      "x": 0,
+      "z": 30,
+      "valid": true,
+      "metres": 22
+    },
+    {
+      "x": -40,
+      "z": 0,
+      "valid": true,
+      "metres": 48
+    },
+    {
+      "x": 44,
+      "z": 0,
+      "valid": true,
+      "metres": 52
+    },
+    {
+      "x": 0,
+      "z": 12,
+      "valid": true,
+      "metres": 4
+    },
+    {
+      "x": 0,
+      "z": -12,
+      "valid": true,
+      "metres": 20
+    },
+    {
+      "x": 23,
+      "z": 0,
+      "valid": true,
+      "metres": 31
+    }
+  ]
+}

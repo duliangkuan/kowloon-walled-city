@@ -1,0 +1,61 @@
+{
+  "matches": [
+    {
+      "t": 5,
+      "shot": "D:\\Dev\\kowloon-walled-city\\review\\final\\9x16_5.png",
+      "mae": 2.661,
+      "psnr": 37.11,
+      "matchesOriginalPixels": true
+    },
+    {
+      "t": 11,
+      "shot": "D:\\Dev\\kowloon-walled-city\\review\\final\\9x16_11.png",
+      "mae": 2.798,
+      "psnr": 37.12,
+      "matchesOriginalPixels": true
+    },
+    {
+      "t": 17,
+      "shot": "D:\\Dev\\kowloon-walled-city\\review\\final\\9x16_17.png",
+      "mae": 2.76,
+      "psnr": 37.1,
+      "matchesOriginalPixels": true
+    },
+    {
+      "t": 28,
+      "shot": "D:\\Dev\\kowloon-walled-city\\review\\final\\9x16_28.png",
+      "mae": 2.727,
+      "psnr": 36.84,
+      "matchesOriginalPixels": true
+    },
+    {
+      "t": 38,
+      "shot": "D:\\Dev\\kowloon-walled-city\\review\\final\\9x16_38.png",
+      "mae": 2.821,
+      "psnr": 36.46,
+      "matchesOriginalPixels": true
+    },
+    {
+      "t": 50,
+      "shot": "D:\\Dev\\kowloon-walled-city\\review\\final\\9x16_50.png",
+      "mae": 2.473,
+      "psnr": 37.79,
+      "matchesOriginalPixels": true
+    }
+  ],
+  "checks": {
+    "minimum": 0.35362965206693026,
+    "tightTime": 22.383333333333333,
+    "intersections": 0,
+    "hits": 0,
+    "interior": true,
+    "counter": false,
+    "courtyard": true
+  },
+  "repeat": [
+    38,
+    11,
+    28,
+    5
+  ]
+}

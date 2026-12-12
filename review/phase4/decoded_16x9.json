@@ -1,0 +1,104 @@
+{
+  "file": "D:\\Dev\\kowloon-walled-city\\output\\kowloon_16x9.mp4",
+  "bytes": 115341247,
+  "sha256": "c80d270e88ec3fcd026910e18793ef46f756538a34f6db0facca9a337a2f49e8",
+  "meta": [
+    "  Duration: 00:00:52.00, start: 0.000000, bitrate: 17744 kb/s",
+    "  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1920x1080, 17506 kb/s, 60 fps, 60 tbr, 60k tbn (default)",
+    "  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 225 kb/s (default)",
+    "[Parsed_vfrdet_2 @ 0000020d55109c00] VFR:nan (0/0)",
+    "  Stream #0:0 -> #0:0 (h264 (native) -> rawvideo (native))",
+    "  Stream #0:1 -> #1:0 (aac (native) -> pcm_s16le (native))",
+    "  Stream #0:0(und): Video: rawvideo (Y800 / 0x30303859), gray(pc, bt709, progressive), 160x90, q=2-31, 6912 kb/s, 60 fps, 60 tbn (default)",
+    "[Parsed_vfrdet_2 @ 0000020d55321240] VFR:0.000000 (0/3119)",
+    "[Parsed_volumedetect_0 @ 0000020d55a3bdc0] mean_volume: -28.3 dB",
+    "[Parsed_volumedetect_0 @ 0000020d55a3bdc0] max_volume: -3.8 dB"
+  ],
+  "frames": 3120,
+  "invalidPts": [],
+  "adjacentIdentical": [],
+  "minLuma": 16.907708333333332,
+  "maxLuma": 91.72819444444444,
+  "majorChanges": [
+    {
+      "n": 2520,
+      "t": 42,
+      "mad": 50.32,
+      "brightness": 55.415
+    },
+    {
+      "n": 2100,
+      "t": 35,
+      "mad": 40.354,
+      "brightness": 67.863
+    },
+    {
+      "n": 480,
+      "t": 8,
+      "mad": 21.287,
+      "brightness": 46.648
+    },
+    {
+      "n": 2880,
+      "t": 48,
+      "mad": 12.777,
+      "brightness": 46.7
+    },
+    {
+      "n": 1357,
+      "t": 22.6167,
+      "mad": 12.689,
+      "brightness": 44.647
+    },
+    {
+      "n": 1356,
+      "t": 22.6,
+      "mad": 12.645,
+      "brightness": 44.708
+    },
+    {
+      "n": 1355,
+      "t": 22.5833,
+      "mad": 12.566,
+      "brightness": 45.028
+    },
+    {
+      "n": 1354,
+      "t": 22.5667,
+      "mad": 12.394,
+      "brightness": 44.744
+    },
+    {
+      "n": 1358,
+      "t": 22.6333,
+      "mad": 12.369,
+      "brightness": 43.924
+    },
+    {
+      "n": 1359,
+      "t": 22.65,
+      "mad": 12.002,
+      "brightness": 43.012
+    },
+    {
+      "n": 1353,
+      "t": 22.55,
+      "mad": 11.886,
+      "brightness": 44.145
+    },
+    {
+      "n": 691,
+      "t": 11.5167,
+      "mad": 11.871,
+      "brightness": 57.684
+    }
+  ],
+  "anomalies": [
+    {
+      "n": 112,
+      "t": 1.8667,
+      "mad": 5.525,
+      "brightness": 46.219
+    }
+  ]
+}

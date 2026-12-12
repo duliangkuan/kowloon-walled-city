@@ -1,3 +1,4 @@
+import {streetWear} from './street-wear.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {V,clamp} from './base.js';
@@ -15,7 +16,7 @@ import {details} from './details.js';
 import {alley} from './alley.js';
 import {shops} from './shops.js';
 import {listen} from './audio.js';
-import {obstructions,validate,orbitLimit} from './navigation.js';
+import {obstructions,validate,orbitLimit,districtHeights} from './navigation.js';
 import {direction} from './timeline.js';
 const params=new URLSearchParams(location.search), exporting=params.get('export')==='1',portrait=params.get('aspect')==='9x16';
 const $=s=>document.querySelector(s);
@@ -25,8 +26,9 @@ renderer.info.autoReset=false;
 const canvas=renderer.domElement;
 $('#stage').append(canvas);
 const world=layout(scene);
+const safetyHeight=exporting?null:districtHeights(world.district);
 const lod=details(world,scene),passage=alley(scene);
-shops(world.lane);
+shops(world.lane);streetWear(passage);
 obstructions(world.props,world.lane,passage);
 const alleys=branches(scene);
 bakeCity(scene,world);
@@ -37,7 +39,7 @@ lightVolume();
 const shadows=shadowPass(renderer,scene,jet,world.lane,exporting);
 const post=pipeline(renderer,scene,camera,exporting,pavement(scene));
 const orbit=new OrbitControls(camera,canvas);
-orbit.enabled=false;orbit.target.set(0,18,0);orbit.maxDistance=440;
+orbit.minDistance=2.6;orbit.maxPolarAngle=Math.PI*.538;orbit.enabled=false;orbit.target.set(0,18,0);orbit.maxDistance=440;
 let sound,stickX=0,stickY=0;
 let time=0,mode=0,paused=exporting,wire=false,subs=false,yaw=0,pitch=0;
 const keys=new Set(),slider=$('#seek'),buttons=[...document.querySelectorAll('#modes button')];
@@ -53,15 +55,15 @@ function resize(){
 }
 function expose(time,i,count){
   if(!mode)direction(camera,time,portrait);
-  if(mode===1)orbitLimit(camera,orbit);
+  if(mode===1)orbitLimit(camera,orbit,safetyHeight);
   if(mode===2)camera.rotation.set(pitch,-yaw,0,'YXZ');
   jet.move(time);
   common.time.value=time;common.wipe.value=wire?-.12:mode?1.12:clamp(time/2)*1.18-.09;
   const {x,y,z}=camera.position;
   const inside=Math.abs(x)<8&&Math.abs(z)<50&&y<25;
   common.inside.value=inside?1:0;
-  world.district.visible=!inside;world.lane.visible=y<36;passage.visible=Math.abs(x)<22&&y<40;lod(camera.position);
-  camera.near=y>47?Math.min(1.9,.13+(y-47)*.064):y>7?.121:.032;
+  world.district.visible=!inside;world.lane.visible=y<45;passage.visible=Math.abs(x)<22&&y<40;lod(camera.position);
+  camera.near=mode?.052:y>47?Math.min(1.9,.13+(y-47)*.064):y>7?.121:.032;
   camera.updateProjectionMatrix();
   if(count>1){
     // Shift the physical aperture and shear the frustum to keep the focus plane fixed.

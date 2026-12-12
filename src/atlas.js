@@ -38,7 +38,7 @@ const signs=[
 export function atlas(){
   const canvas=document.createElement('canvas'),s=512;
   canvas.width=s*4;canvas.height=s*16;
-  const c=canvas.getContext('2d'),r=random(3842);
+  const c=canvas.getContext('2d',{willReadFrequently:true}),r=random(3842);
   const font=(px,kai=false)=>'bold '+px+'px '+(kai?'"KaiTi","STKaiti",':'')+'"Microsoft JhengHei","Microsoft Yahei",sans-serif';
   signs.forEach(([text,hue,style,sub],i)=>{
     c.save();c.translate(s*(i%4),s*Math.floor(i/4));
@@ -46,7 +46,14 @@ export function atlas(){
     c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
     c.fillStyle=style?hue:['#190f1c','#230b09','#051d20','#240919'][i%4];
     c.fillRect(0,0,s,s);
-    if(!style||style===1){
+
+    if(i===29){
+      c.fillStyle='#371009';c.fillRect(0,0,s,s);
+      c.strokeStyle='#ff4218';c.shadowColor='#ff391b';c.shadowBlur=13;
+      c.font=font(444,true);c.lineWidth=16;
+      c.strokeText('押',246,284);c.strokeText('押',246,284);
+      c.lineWidth=6;c.strokeStyle='#ffe2ab';c.strokeText('押',246,284);
+    }else if(!style||style===1){
       c.scale(1,.41);
       c.strokeStyle=style?'#32130a':hue;
       c.lineWidth=12;c.shadowColor=hue;c.shadowBlur=26;

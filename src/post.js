@@ -12,7 +12,7 @@ export function pipeline(renderer,scene,camera,high,ground){
   const mirror=camera.clone();
   const bloom=new UnrealBloomPass(new T.Vector2(64,64),.48,.47,.66);
   bloom.highPassUniforms.smoothWidth.value=.29;
-  const uniforms={weight:{value:1},...common,film:{value:target.texture},zbuf:{value:target.depthTexture},proj:{value:new T.Vector4()},interior:{value:0},eye:{value:camera.position},cameraWorld:{value:camera.matrixWorld}};
+  const uniforms={shutterIndex:{value:0},weight:{value:1},...common,film:{value:target.texture},zbuf:{value:target.depthTexture},proj:{value:new T.Vector4()},interior:{value:0},eye:{value:camera.position},cameraWorld:{value:camera.matrixWorld}};
   const final=new FullScreenQuad(new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,
     defines:{QUALITY:high?1:0},
@@ -22,7 +22,7 @@ export function pipeline(renderer,scene,camera,high,ground){
       uniform sampler2D film,zbuf;
       uniform vec2 resolution;
       uniform vec4 proj;
-      uniform float time,interior,wipe,weight;
+      uniform float time,interior,wipe,weight,shutterIndex;
       uniform sampler2D grit;
       uniform vec3 eye;
       uniform mat4 cameraWorld;
@@ -33,7 +33,8 @@ export function pipeline(renderer,scene,camera,high,ground){
         float z=proj.z/(proj.w-textureLod(zbuf,q,0.).x);
         return vec3((q*2.-1.)*proj.xy,-1.)*z;
       }
-      float ao(vec2 q,float angle){
+      float ao(vec2 q,float angle,out vec3 bounceLight){
+        bounceLight=vec3(0.);
         vec3 p=view(q);if(p.z < -390.)return 1.;
         vec2 texel=1./resolution;
         vec3 a=view(q+vec2(texel.x,0.))-p,b=p-view(q-vec2(texel.x,0.));
@@ -51,11 +52,18 @@ export function pipeline(renderer,scene,camera,high,ground){
         for(int i=0;i<samples;i++){
           offs=mat2(-.73737,.67549,-.67549,-.73737)*offs;
           float disk=(float(i)+.87)/float(samples);
-          vec3 v=view(q+offs*radius*disk*disk)-p;
+          vec2 sampleAt=q+offs*radius*disk*disk;
+          vec3 v=view(sampleAt)-p;
           float ds=length(v);
-          sum+=max(0.,dot(normal,v)/max(ds,.0001)-.085)*(1.-smoothstep(.0,rad,ds))*smoothstep(.001,.012,ds/rad);
+          float facing=max(0.,dot(normal,v)/max(ds,.0001)-.079);
+          float cover=facing*(1.-smoothstep(.0,rad,ds))*smoothstep(.001,.012,ds/rad);
+          sum+=cover;
+          #if QUALITY == 1
+            vec3 reflected=textureLod(film,sampleAt,0.).rgb;
+            bounceLight+=min(reflected*reflected,vec3(2.4))*cover;
+          #endif
         }
-        return clamp(1.-sum*(2.84/float(samples)),.31,1.);
+        bounceLight*=.84/float(samples);return clamp(1.-sum*(3.17/float(samples)),.327,1.);
       }
       // Integrate the lit humid air along each view ray, ending at the first solid surface.
       vec3 haze(vec2 q){
@@ -101,6 +109,27 @@ export function pipeline(renderer,scene,camera,high,ground){
         vec3 glow=vec3(.168,.261,.276)+vec3(.123,.058,.019)*clamp(aura*.45,0.,1.);
         return mix(base,glow,opacity*mask);
       }
+      float cones(vec2 q){
+        if(time<8.||time>=14.)return 0.;
+        vec3 delta=mat3(cameraWorld)*view(q);
+        vec3 dir=normalize(delta);
+        vec3 eyeRel=eye-vec3(1.4+(time-11.58)*9.,46.38-(time-11.5)*1.1,26.+(time-11.58)*56.);
+        // Integrate forward scattering only in the finite volumes below the two wing lights.
+        float dist=min(length(delta),110.);
+        float begin=clamp((eyeRel.z-47.)/max(.001,-dir.z),0.,dist);
+        float end=clamp((eyeRel.z-3.)/max(.001,-dir.z),0.,dist);
+        if(end-begin<.01||eyeRel.z<3.)return 0.;
+        float v=0.;
+        float j=noise(floor(gl_FragCoord.xy));
+        for(int k=0;k<14;k++){
+          vec3 rel=eyeRel+dir*mix(begin,end,(float(k)+j)/14.);
+          float width=max(.31,(rel.z-3.)*.143);
+          vec2 d=vec2(abs(rel.x-.16*rel.z)-2.46,rel.y+1.29+.267*(rel.z-3.));
+          float rad=dot(d,d)/(width*width);
+          v+=exp(-rad*1.41)*exp(-.053*rel.z);
+        }
+        return min(.231,v*(end-begin)*.00166);
+      }
       vec3 compress(vec3 c){
         vec3 hi=max(c-.67,vec3(0.));
         return min(c,vec3(.67))+.347*(1.-exp(-hi*2.52));
@@ -109,9 +138,10 @@ export function pipeline(renderer,scene,camera,high,ground){
         vec2 p=U-.5,ab=p*dot(p,p)*.0038;
         vec3 col=vec3(texture2D(film,U+ab).r,texture2D(film,U).g,texture2D(film,U-ab).b);
         float mask=smoothstep(-.012,.006,wipe-U.x);
-        float occ=ao(U,6.28318*noise(floor(gl_FragCoord.xy)));
+        vec3 indirect; float occ=ao(U,6.28318*noise(floor(gl_FragCoord.xy)+shutterIndex*18.7),indirect);
         col*=mix(1.,occ,mask*(1.-smoothstep(.41,.92,max(col.r,max(col.g,col.b)))));
-        col+=haze(U)*mask;
+        col+=indirect*mask*(.34+.61*col);
+        col+=(haze(U)+vec3(.996,.912,.721)*cones(U))*mask;
         col=mix(col,humidAir(U,col),mask);
         col*=vec3(1.06,1.056,.996);
         col=max(col-vec3(.012,.008,.009),vec3(0.));
@@ -176,7 +206,7 @@ export function pipeline(renderer,scene,camera,high,ground){
       renderer.setRenderTarget(sum);
       renderer.autoClear=false;
       if(i===0)renderer.clear();
-      uniforms.weight.value=1/count;
+      uniforms.weight.value=1/count; uniforms.shutterIndex.value=i;
       final.render(renderer);renderer.autoClear=true;
       if(i===count-1){
         renderer.setRenderTarget(null);output.render(renderer);

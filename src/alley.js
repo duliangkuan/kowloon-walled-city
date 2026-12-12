@@ -16,7 +16,7 @@ export const tubes=[];
 // One small atlas for close-range printed details. It shares the city program
 // and all its light fields, including textures baked after the alley is built.
 function lettering(){
-  const canvas=document.createElement('canvas'),c=canvas.getContext('2d'),s=256,next=random(1991);
+  const canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true}),s=256,next=random(1991);
   canvas.width=s*4;canvas.height=s*16;
   const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
   const text=(x,y,str,size,col,max=244,kai=false)=>{
@@ -371,6 +371,33 @@ function wall(b,s,start,end){
   }
   for(let i=0;i<3;i++)a.rod([-len/2,2.48+i*.072,.067],[len/2,2.48+i*.072,.067],.043,pick(cables));
 }
+
+function pawn(b,a,x,y,z,yaw){
+  // Folded tin cut to the silhouette of a bat carrying a coin.
+  const points=[[-.052,.172],[-.116,.199],[-.14,.246],[-.212,.258],[-.277,.371],[-.188,.341],[-.106,.346],[-.047,.317],[0,.355],[.047,.317],[.106,.346],[.188,.341],[.277,.371],[.212,.258],[.14,.246],[.116,.199],[.052,.172]];
+  const geo=new T.ExtrudeGeometry(new T.Shape(points.map(p=>new T.Vector2(...p))),{depth:.067,bevelEnabled:true,bevelThickness:.008,bevelSize:.004,bevelSegments:2});
+  shape('batSign',geo);
+  b.add('batSign',...a.pt(0,y,-.0335),1,1,1,0x68291e,0,yaw);
+  b.add('round',...a.pt(0,y-.092,0),.563,.09,.563,0x4a1d12,0,[Math.PI/2,yaw,0]);
+  for(let side of [-1,1]){
+    const v=side*.052;
+    for(let i=1;i<points.length;i++){
+      const p=points[i-1],q=points[i];
+      a.rod([p[0],y+p[1],v],[q[0],y+q[1],v],.013,0xff4c24,14,'tube',1.67)
+    }
+    for(let j=0;j<48;j++){
+      let ring=(theta,r)=>[Math.cos(theta)*r,y-.092+Math.sin(theta)*r,v];
+      a.rod(ring(j*Math.PI/24,.257),ring((j+1)*Math.PI/24,.257),.014,0xff3914,14,'tube',1.62);
+    }
+    a.plate(0,y-.092,v,.359,.361,0xffffff,4,side<0?Math.PI:0,29);
+    a.rod([side*.166,y+.222,0],[side*.166,y+.421,0],.018,rust);
+    a.box(0,y+side*.194,0,.075,.064,.082,iron);
+    b.rod([x,y+side*.132,z],a.pt(-.077,y+side*.138,0),.027,iron);
+  }
+  a.box(0,y+.437,0,.516,.041,.055,rust);
+  a.rod([0,y+.435,0],[-.447,y+.435,0],.052,iron);
+  cable(b,[x,y+.2,z+.077],a.pt(-.159,y+.38,.02),.22,.019,iron);
+}
 function streetLights(b){
   // Board proportions and bracket lengths differ from shop to shop.
   const sizes=[
@@ -383,6 +410,7 @@ function streetLights(b){
     const y=id===11?2.147:Math.max(2.44,h+.145,2.08+H*.5)+(i%3)*.029;
     const a=facade(b,X,z,yaw),depth=i%3===0?.128:.089;
     const col=[0x473b32,0x233133,0x6a4229,0x312821][i%4];
+    if(id===5){pawn(b,a,x,y,z,yaw);return}
     a.box(0,y,0,W+.046,H+.041,depth,col);
     for(let j of [-1,1]){
       a.box(0,y+j*(H*.5+.015),0,W+.056,.019,depth+.031,j===1?iron:tin);

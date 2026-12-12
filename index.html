@@ -9,7 +9,7 @@
 </head>
 <body>
 <div id="stage"></div><div id="joystick" hidden><i></i></div>
-<div id="loading">九 龍 城 寨</div>
+<div id="loading" role="status">九 龍 城 寨<br><small>正在准备三维场景，请稍候…</small></div>
 <div id="subtitle" hidden>九龙城寨，1994 年拆除前</div>
 <footer hidden>
   <input id="seek" aria-label="影片进度" type="range" min="0" max="52" step="0.001" value="0">
@@ -27,5 +27,20 @@
     <option>巷口</option><option>粥麵店</option><option>製麵坊</option><option>舊衙門</option><option>西側廊</option>
   </select>
 </footer>
-<script type="module" src="./src/main.js"></script>
+<script>
+const notice=document.getElementById('loading');
+function startupError(){
+  if(window.ready)return;
+  notice.hidden=false;
+  notice.textContent='场景启动失败。请用 Edge 或 Chrome 打开，并确认浏览器已启用图形加速。';
+}
+window.addEventListener('error',startupError);
+// Boot from the self-contained build when local module requests are blocked.
+if(location.protocol==='file:'){
+  notice.textContent='正在打开离线版。请将 offline.html 保留在同一目录。';
+  location.replace('./offline.html'+location.search+location.hash);
+}else{
+  import('./src/main.js').catch(error=>{console.error(error);startupError()});
+}
+</script>
 </body></html>

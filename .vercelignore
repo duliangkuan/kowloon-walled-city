@@ -1,0 +1,15 @@
+node_modules/
+.browsers/
+.frames/
+.cache/
+output/
+review/
+tools/
+.git/
+export.js
+server.js
+AGENTS.md
+REPORT.md
+制作方案.md
+*.log
+*.tmp
